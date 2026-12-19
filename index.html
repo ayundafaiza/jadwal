@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadwal Mengajar</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{--bg:#a7a4d6;--bg2:#cfcbef;--panel:#ffffff;--text:#2b2350;--muted:#7a76a8;--lime:#cdf76b;--violet:#8e8ac4;--dark:#3b2f5e;--line:#ececf6;--chip:#f1f0fa}
+  [data-theme=dark]{--bg:#1d1b33;--bg2:#2a2748;--panel:#26234a;--text:#f1f0ff;--muted:#9f9bd0;--lime:#b7e04f;--violet:#5d58a6;--dark:#cdf76b;--line:#3a3760;--chip:#302c5a;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(135deg,var(--bg),var(--bg2));color:var(--text);min-height:100vh}
+  .app{display:grid;grid-template-columns:76px 1fr;min-height:100vh}
+  .side{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 0;background:rgba(255,255,255,.08)}
+  .side .logo{font-weight:700;font-size:20px;margin-bottom:16px}
+  .ico{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:var(--text);font-size:18px;cursor:pointer}
+  .ico.on{background:var(--dark);color:#fff}
+  [data-theme=dark] .ico.on{color:#1d1b33}
+  .main{padding:26px 30px;display:grid;gap:20px;align-content:start}
+  .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+  h1{margin:0;font-size:30px}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .seg{display:inline-flex;background:rgba(255,255,255,.22);border-radius:999px;padding:4px}
+  .seg button{border:0;background:none;color:var(--text);padding:8px 16px;border-radius:999px;cursor:pointer;font-size:14px}
+  .seg button.on{background:var(--dark);color:#fff}
+  [data-theme=dark] .seg button.on{color:#1d1b33}
+  .btn{border:0;border-radius:999px;padding:10px 18px;background:var(--dark);color:#fff;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+  [data-theme=dark] .btn{color:#1d1b33}
+  .btn.sec{background:rgba(255,255,255,.28);color:var(--text)}
+  .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+  @media(max-width:960px){.layout{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{flex-direction:row;padding:10px;justify-content:center}}
+  .stack{display:grid;gap:18px}
+  .card{background:var(--panel);border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(20,10,60,.12)}
+  .card h3{margin:0 0 12px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mini{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:13px}
+  .mini .wd{color:var(--muted);font-size:12px;padding:4px 0}
+  .mini button{border:0;background:none;color:var(--text);padding:7px 0;border-radius:50%;cursor:pointer;font-size:13px}
+  .mini button.out{opacity:.35}
+  .mini button.today{outline:2px solid var(--muted)}
+  .mini button.sel{background:var(--lime);color:#1f2a0a;font-weight:700}
+  .nav{display:flex;gap:6px}
+  .nav button{border:0;background:var(--chip);color:var(--text);width:30px;height:30px;border-radius:50%;cursor:pointer}
+  .cal-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+  .cal-row input{accent-color:var(--dark)}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+  .sec-title{font-weight:600;margin:12px 0 2px;font-size:13px;color:var(--muted)}
+  .muted{color:var(--muted);font-size:13px}
+  .loc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .loc small{color:var(--muted)}
+  .loc .acts button{border:0;background:var(--chip);color:var(--text);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12px;margin-left:4px}
+  .loc .acts button.del{color:#dc2626}
+  .grid-card{background:var(--panel);border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(20,10,60,.12)}
+  .gtop{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--violet);color:#fff;gap:10px;flex-wrap:wrap}
+  .gtop .nav button{background:rgba(255,255,255,.3);color:#fff}
+  .gtop .today-btn{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font-size:14px}
+  .gtop h2{margin:0;font-size:18px}
+  .gwrap{overflow:auto;max-height:76vh}
+  .ghead,.allday{display:grid;background:var(--panel)}
+  .ghead{position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+  .ghead .tz,.allday .lbl{font-size:12px;color:var(--muted);padding:10px}
+  .dh{text-align:center;padding:10px 0}
+  .dh .dn{font-size:12px;color:var(--muted)}
+  .dh .dd{font-size:20px;font-weight:700;display:inline-block;min-width:38px;line-height:38px;border-radius:50%}
+  .dh.today .dd{background:var(--dark);color:#fff}
+  [data-theme=dark] .dh.today .dd{color:#1d1b33}
+  .allday{border-bottom:1px solid var(--line)}
+  .adc{padding:4px 0;min-height:36px}
+  .gbody{display:grid;position:relative}
+  .hours .hr{height:56px;font-size:12px;color:var(--muted);padding:0 10px;transform:translateY(-8px)}
+  .dcol{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,var(--line) 55px,var(--line) 56px)}
+  .ev{position:absolute;border-radius:14px;padding:8px 10px;font-size:12px;overflow:hidden;cursor:pointer;line-height:1.35}
+  .ev b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev small{opacity:.85}
+  .chip{border-radius:8px;padding:3px 8px;font-size:12px;margin:2px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lime{background:var(--lime);color:#1f2a0a}
+  .violet{background:var(--violet);color:#fff}
+  .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .mh{padding:10px;text-align:center;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
+  .mc{min-height:118px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;font-size:12px}
+  .mc.out{opacity:.4}
+  .mc .num{font-weight:600;margin-bottom:4px;display:inline-block;min-width:26px;text-align:center;border-radius:50%;line-height:26px}
+  .mc .num.today{background:var(--dark);color:#fff}
+  [data-theme=dark] .mc .num.today{color:#1d1b33}
+  .mchip{display:block;border-radius:8px;padding:3px 6px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  dialog{border:0;border-radius:20px;padding:22px;width:min(470px,92vw);background:var(--panel);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(10,8,30,.45)}
+  dialog h2{margin:0 0 8px;font-size:20px}
+  dialog input,dialog select{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);margin-top:4px;font-size:14px}
+  dialog .f{display:block;font-size:13px;margin-top:10px;color:var(--muted)}
+  dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  dialog .days label{display:inline-block;margin-right:8px;font-size:13px;color:var(--text)}
+  dialog .days input{width:auto}
+  dialog .acts{margin-top:16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  #status{font-size:13px;margin-top:8px;white-space:pre-wrap;color:var(--muted)}
+  input.txt{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);box-sizing:border-box}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">JM</div>
+    <button class="ico on" title="Kalender" onclick="setView('week')">▦</button>
+    <button class="ico" title="Tambah jadwal" onclick="openForm()">+</button>
+    <button class="ico" title="Sinkron" onclick="run(syncAll)">⟳</button>
+    <button class="ico" title="Tema" onclick="toggleTheme()">◐</button>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>Jadwal Mengajar</h1>
+        <div class="sub">Terhubung ke Google Calendar · pengingat email 60 menit sebelum sesi</div>
+      </div>
+      <div class="tools">
+        <div class="seg">
+          <button data-view="day" onclick="setView('day')">Harian</button>
+          <button data-view="week" onclick="setView('week')">Mingguan</button>
+          <button data-view="month" onclick="setView('month')">Bulanan</button>
+        </div>
+        <button class="btn" onclick="openForm()">+ Tambah Jadwal</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="stack">
+        <div class="card">
+          <h3><span id="miniTitle"></span>
+            <span class="nav"><button onclick="miniNav(-1)">‹</button><button onclick="miniNav(1)">›</button></span>
+          </h3>
+          <div class="mini" id="mini"></div>
+        </div>
+
+        <div class="card">
+          <h3>Kalender</h3>
+          <div id="authBox">
+            <button class="btn" id="btnSignin" onclick="signIn()">Login Google</button>
+            <button class="btn sec" id="btnSignout" onclick="signOut()" style="display:none">Logout</button>
+          </div>
+          <div style="margin-top:12px">
+            <div class="muted">Jadwal baru disimpan ke:</div>
+            <select id="target" class="txt" style="margin-top:4px"><option value="">(login dulu)</option></select>
+          </div>
+          <div id="calList" style="margin-top:8px"></div>
+          <button class="btn sec" style="margin-top:12px" onclick="run(syncAll)">Sinkron jadwal lokal</button>
+          <div id="status"></div>
+        </div>
+
+        <div class="card">
+          <h3>Jadwal Lokal <button class="btn sec" style="padding:6px 12px" onclick="openForm()">+ Baru</button></h3>
+          <div id="localList"></div>
+        </div>
+
+        <details class="card">
+          <summary style="cursor:pointer;font-weight:600">Pengaturan Google</summary>
+          <div class="muted" style="margin-top:8px">Jalankan halaman lewat http://localhost. Client ID disimpan di browser ini.</div>
+          <input id="clientId" class="txt" style="margin-top:8px" placeholder="xxxxx.apps.googleusercontent.com">
+          <button class="btn sec" style="margin-top:8px" onclick="saveClientId()">Simpan Client ID</button>
+        </details>
+      </div>
+
+      <div class="grid-card">
+        <div class="gtop">
+          <div class="tools">
+            <button class="today-btn" onclick="goToday()">Hari ini</button>
+            <span class="nav"><button onclick="nav(-1)">‹</button><button onclick="nav(1)">›</button></span>
+          </div>
+          <h2 id="gridTitle"></h2>
+        </div>
+        <div id="grid"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="form">
+  <h2 id="formTitle">Tambah jadwal</h2>
+  <label class="f">Nama agenda / murid</label>
+  <input id="fTitle" class="txt" placeholder="Calistung Xena (chik an)">
+  <label class="f">Jenis</label>
+  <select id="fKind" onchange="toggleFormKind()">
+    <option value="once">Sekali</option>
+    <option value="weekly">Rutin mingguan</option>
+  </select>
+  <div id="fOnce">
+    <div class="row">
+      <div><label class="f">Tanggal</label><input type="date" id="fDate"></div>
+      <div><label class="f">Mulai</label><input type="time" id="fStart"></div>
+    </div>
+    <label class="f">Selesai</label><input type="time" id="fEnd">
+  </div>
+  <div id="fWeekly" style="display:none">
+    <div class="row">
+      <div><label class="f">Tanggal pertama</label><input type="date" id="fWStart"></div>
+      <div><label class="f">Berlaku sampai</label><input type="date" id="fWUntil"></div>
+    </div>
+    <label class="f">Hari</label>
+    <div class="days">
+      <label><input type="checkbox" name="fday" value="MO">Sen</label>
+      <label><input type="checkbox" name="fday" value="TU">Sel</label>
+      <label><input type="checkbox" name="fday" value="WE">Rab</label>
+      <label><input type="checkbox" name="fday" value="TH">Kam</label>
+      <label><input type="checkbox" name="fday" value="FR">Jum</label>
+      <label><input type="checkbox" name="fday" value="SA">Sab</label>
+      <label><input type="checkbox" name="fday" value="SU">Min</label>
+    </div>
+    <div class="row">
+      <div><label class="f">Jam mulai</label><input type="time" id="fWStartTime"></div>
+      <div><label class="f">Jam selesai</label><input type="time" id="fWEndTime"></div>
+    </div>
+  </div>
+  <label class="f">Catatan / lokasi</label>
+  <input id="fNotes" class="txt" placeholder="Agenda belajar calistung">
+  <div class="acts">
+    <button class="btn sec" onclick="document.getElementById('form').close()">Batal</button>
+    <button class="btn" onclick="run(saveForm)">Simpan</button>
+  </div>
+</dialog>
+
+<dialog id="detail">
+  <div id="detailBody"></div>
+  <div class="acts" id="detailActions"></div>
+</dialog>
+
+<script>
+const SCOPE = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly';
+const TZ = 'Asia/Jakarta';
+const HOUR_START = 6, HOUR_END = 22, PXH = 56;
+const DAYCODE = ['SU','MO','TU','WE','TH','FR','SA'];
+const DAY_NAMES = {MO:'Sen',TU:'Sel',WE:'Rab',TH:'Kam',FR:'Jum',SA:'Sab',SU:'Min'};
+const WEEKDAYS = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+let items = JSON.parse(localStorage.getItem('jm_items') || 'null') || seedItems();
+let accessToken = null;
+let tokenClient = null;
+let editingId = null;
+let state = {
+  view: 'week',
+  cursor: new Date(),
+  signedIn: false,
+  calendars: [],
+  checked: new Set(),
+  events: []
+};
+
+/* ---------- helper ---------- */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYMD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const sameDay = (a, b) => ymd(a) === ymd(b);
+const weekStart = d => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
+const fmtTime = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fmtLong = d => d.toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+const enc = encodeURIComponent;
+const newId = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc2 = s => enc(s);
+
+function seedItems(){
+  return [
+    {id:'s1', title:'Persiapan test Sabilillah - Xabiru', kind:'once', date:'2026-12-20', start:'08:00', end:'10:00', notes:'Agenda persiapan test sabilillah'},
+    {id:'s2', title:'Persiapan test Sabilillah - Xabiru', kind:'once', date:'2026-12-21', start:'08:00', end:'10:00', notes:'Agenda persiapan test sabilillah'},
+    {id:'s3', title:'Les Xabiru - Calistung (liburan)', kind:'weekly', days:['MO','TU','WE','TH','FR'], wStart:'2026-12-23', wUntil:'2026-12-31', start:'08:00', end:'09:00', notes:'Agenda belajar calistung'},
+    {id:'s4', title:'Les Xena - Calistung (liburan)', kind:'weekly', days:['MO','TU','WE','TH','FR'], wStart:'2026-12-23', wUntil:'2026-12-31', start:'09:00', end:'10:00', notes:'Agenda belajar calistung'},
+    {id:'s5', title:'Calistung Xena (chik an)', kind:'weekly', days:['WE'], wStart:'2027-01-06', wUntil:'2027-01-31', start:'18:30', end:'20:00', notes:'Agenda calistung chik an'},
+    {id:'s6', title:'Calistung Xena (miss ayunda)', kind:'weekly', days:['TH'], wStart:'2027-01-07', wUntil:'2027-01-31', start:'16:00', end:'17:00', notes:'Agenda calistung dengan miss ayunda'},
+    {id:'s7', title:'Calistung Xena (chik an)', kind:'weekly', days:['SA'], wStart:'2027-01-09', wUntil:'2027-01-31', start:'18:30', end:'20:00', notes:'Agenda calistung chik an'}
+  ];
+}
+
+function save(){ localStorage.setItem('jm_items', JSON.stringify(items)); }
+function setStatus(msg){ $('status').textContent = msg; }
+function calId(){ return $('target').value || 'primary'; }
+function run(fn){ Promise.resolve().then(fn).catch(e => setStatus('Error: ' + e.message)); }
+
+/* ---------- tampilan ---------- */
+function toggleTheme(){
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem('jm_theme', t);
+}
+
+function setView(v){
+  state.view = v;
+  localStorage.setItem('jm_view', v);
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  loadEvents();
+}
+
+function visibleDays(){
+  const c = state.cursor;
+  if(state.view === 'day') return [startOfDay(c)];
+  if(state.view === 'week'){
+    const ws = weekStart(c);
+    return Array.from({length:7}, (_,i) => addDays(ws, i));
+  }
+  const first = new Date(c.getFullYear(), c.getMonth(), 1);
+  const gs = weekStart(first);
+  return Array.from({length:42}, (_,i) => addDays(gs, i));
+}
+
+function nav(dir){
+  const c = state.cursor;
+  if(state.view === 'day') state.cursor = addDays(c, dir);
+  else if(state.view === 'week') state.cursor = addDays(c, 7 * dir);
+  else state.cursor = new Date(c.getFullYear(), c.getMonth() + dir, 1);
+  loadEvents();
+}
+
+function miniNav(dir){
+  const c = state.cursor;
+  state.cursor = new Date(c.getFullYear(), c.getMonth() + dir, 1);
+  loadEvents();
+}
+
+function goToday(){ state.cursor = new Date(); loadEvents(); }
+function pickDate(s){ state.cursor = parseYMD(s); loadEvents(); }
+
+/* ---------- ambil & gabung data ---------- */
+function localEvents(from, to){
+  const out = [];
+  const fromS = ymd(from), toS = ymd(addDays(to, -1));
+  for(const it of items){
+    if(state.signedIn && it.gcalId) continue;
+    const dates = [];
+    if(it.kind === 'once'){
+      if(it.date >= fromS && it.date <= toS) dates.push(it.date);
+    } else {
+      let d = parseYMD(it.wStart);
+      const last = parseYMD(it.wUntil);
+      while(d <= last){
+        const s = ymd(d);
+        if(s > toS) break;
+        if(s >= fromS && it.days.includes(DAYCODE[d.getDay()])) dates.push(s);
+        d = addDays(d, 1);
+      }
+    }
+    const [sh, sm] = it.start.split(':').map(Number);
+    const [eh, em] = it.end.split(':').map(Number);
+    for(const s of dates){
+      const [y, m, dd] = s.split('-').map(Number);
+      out.push({
+        title: it.title, notes: it.notes || '', allDay: false,
+        start: new Date(y, m-1, dd, sh, sm), end: new Date(y, m-1, dd, eh, em),
+        cls: 'lime', link: null, localId: it.id
+      });
+    }
+  }
+  return out;
+}
+
+async function fetchGoogle(from, to){
+  const cals = state.calendars.filter(c => state.checked.has(c.id));
+  const results = await Promise.all(cals.map(async c => {
+    try{
+      const q = new URLSearchParams({timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '250'});
+      const data = await api('GET', `/calendars/${enc(c.id)}/events?${q}`);
+      const isHoliday = /holiday/.test(c.id);
+      const cls = isHoliday ? 'violet' : (c.id === calId() ? 'lime' : 'violet');
+      return (data.items || []).filter(e => e.status !== 'cancelled').map(e => {
+        if(e.start.date){
+          return {title: e.summary || '(tanpa judul)', notes: e.description || '', allDay: true,
+                  start: parseYMD(e.start.date), end: parseYMD(e.end.date), cls, link: e.htmlLink, localId: null};
+        }
+        return {title: e.summary || '(tanpa judul)', notes: e.description || '', allDay: false,
+                start: new Date(e.start.dateTime), end: new Date(e.end.dateTime), cls, link: e.htmlLink, localId: null};
+      });
+    }catch(e){
+      setStatus('Gagal ambil "' + c.summary + '": ' + e.message);
+      return [];
+    }
+  }));
+  return results.flat();
+}
+
+async function loadEvents(){
+  const days = visibleDays();
+  const from = days[0], to = addDays(days[days.length - 1], 1);
+  let evs = localEvents(from, to);
+  if(state.signedIn) evs = evs.concat(await fetchGoogle(from, to));
+  state.events = evs;
+  render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderHeader();
+  renderMini();
+  renderCalendars();
+  renderLocalList();
+  renderTabs();
+  $('grid').innerHTML = state.view === 'month' ? monthHTML() : timeHTML();
+}
+
+function renderTabs(){
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+}
+
+function renderHeader(){
+  const c = state.cursor;
+  let t;
+  if(state.view === 'day') t = fmtLong(c);
+  else if(state.view === 'week'){
+    const ws = weekStart(c), we = addDays(ws, 6);
+    t = `${ws.toLocaleDateString('id-ID',{day:'numeric',month:'short'})} – ${we.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}`;
+  } else t = `${MONTHS[c.getMonth()]} ${c.getFullYear()}`;
+  $('gridTitle').textContent = t;
+}
+
+function renderMini(){
+  const c = state.cursor;
+  const first = new Date(c.getFullYear(), c.getMonth(), 1);
+  $('miniTitle').textContent = `${MONTHS[c.getMonth()]} ${c.getFullYear()}`;
+  const gs = weekStart(first);
+  const todayS = ymd(new Date()), curS = ymd(c);
+  let h = WEEKDAYS.map(w => `<div class="wd">${w}</div>`).join('');
+  for(let i = 0; i < 42; i++){
+    const d = addDays(gs, i), s = ymd(d);
+    const cls = [];
+    if(d.getMonth() !== c.getMonth()) cls.push('out');
+    if(s === todayS) cls.push('today');
+    if(s === curS) cls.push('sel');
+    h += `<button class="${cls.join(' ')}" onclick="pickDate('${s}')">${d.getDate()}</button>`;
+  }
+  $('mini').innerHTML = h;
+}
+
+function renderCalendars(){
+  const box = $('calList');
+  if(!state.signedIn){
+    box.innerHTML = '<div class="muted">Login Google untuk melihat kalender Anda. Saat ini hanya jadwal lokal yang tampil.</div>';
+    return;
+  }
+  const row = (c, i) => `<label class="cal-row"><input type="checkbox" ${state.checked.has(c.id) ? 'checked' : ''} onchange="toggleCal(${i}, this.checked)"><span class="dot" style="background:${esc(c.backgroundColor || '#8e8ac4')}"></span>${esc(c.summary)}</label>`;
+  const all = state.calendars.map((c, i) => ({c, i}));
+  const mine = all.filter(x => !/holiday/.test(x.c.id));
+  const other = all.filter(x => /holiday/.test(x.c.id));
+  box.innerHTML = '<div class="sec-title">Kalender Saya</div>' + mine.map(x => row(x.c, x.i)).join('') +
+                  '<div class="sec-title">Kalender Lain</div>' + other.map(x => row(x.c, x.i)).join('');
+}
+
+function renderLocalList(){
+  const sorted = [...items].sort((a,b) => (a.kind === 'once' ? a.date : a.wStart).localeCompare(b.kind === 'once' ? b.date : b.wStart));
+  $('localList').innerHTML = sorted.map(it => {
+    const when = it.kind === 'once'
+      ? `${it.date} · ${it.start}-${it.end}`
+      : `Tiap ${it.days.map(c => DAY_NAMES[c]).join(', ')} ${it.start}-${it.end}`;
+    return `<div class="loc"><div><div>${esc(it.title)}</div><small>${esc(when)}${it.gcalId ? ' · tersinkron' : ''}</small></div>
+      <div class="acts"><button onclick="openForm('${it.id}')">Ubah</button><button class="del" onclick="run(() => removeLocal('${it.id}'))">Hapus</button></div></div>`;
+  }).join('') || '<div class="muted">Belum ada jadwal lokal.</div>';
+}
+
+function chip(e){
+  const idx = state.events.indexOf(e);
+  return `<div class="chip ${e.cls}" onclick="showDetail(${idx})">${esc(e.title)}</div>`;
+}
+
+function placeEvents(evs){
+  const sorted = [...evs].sort((a,b) => a.start - b.start);
+  const lanes = [];
+  const placed = [];
+  for(const e of sorted){
+    let lane = 0;
+    while(lanes[lane] && lanes[lane] > e.start) lane++;
+    lanes[lane] = e.end;
+    placed.push({e, lane});
+  }
+  const total = Math.max(1, lanes.length);
+  const w = 100 / total;
+  return placed.map(({e, lane}) => {
+    const startMin = e.start.getHours() * 60 + e.start.getMinutes();
+    let endMin = e.end.getHours() * 60 + e.end.getMinutes();
+    if(!sameDay(e.end, e.start)) endMin = 24 * 60;
+    const top = Math.max(0, startMin - HOUR_START * 60) * PXH / 60;
+    const height = Math.max(26, (endMin - startMin) * PXH / 60);
+    const idx = state.events.indexOf(e);
+    return `<div class="ev ${e.cls}" onclick="showDetail(${idx})" style="top:${top}px;height:${height - 4}px;left:calc(${lane * w}% + 3px);width:calc(${w}% - 6px)">
+      <b>${esc(e.title)}</b><small>${fmtTime(e.start)} – ${fmtTime(e.end)}</small></div>`;
+  }).join('');
+}
+
+function timeHTML(){
+  const days = visibleDays();
+  const n = days.length;
+  const cols = `64px repeat(${n}, minmax(0,1fr))`;
+  const todayS = ymd(new Date());
+  const head = `<div class="ghead" style="grid-template-columns:${cols}"><div class="tz">GMT+7</div>` +
+    days.map(d => `<div class="dh ${ymd(d) === todayS ? 'today' : ''}"><div class="dn">${WEEKDAYS[(d.getDay() + 6) % 7]}</div><div class="dd">${d.getDate()}</div></div>`).join('') + `</div>`;
+  const allday = `<div class="allday" style="grid-template-columns:${cols}"><div class="lbl">Sehari</div>` +
+    days.map(d => `<div class="adc">${state.events.filter(e => e.allDay && sameDay(e.start, d)).map(chip).join('')}</div>`).join('') + `</div>`;
+  let hours = '';
+  for(let h = HOUR_START; h < HOUR_END; h++) hours += `<div class="hr">${pad(h)}:00</div>`;
+  const cols_html = days.map(d => {
+    const evs = state.events.filter(e => !e.allDay && sameDay(e.start, d));
+    return `<div class="dcol">${placeEvents(evs)}</div>`;
+  }).join('');
+  return `<div class="gwrap">${head}${allday}
+    <div class="gbody" style="grid-template-columns:${cols};height:${(HOUR_END - HOUR_START) * PXH}px">
+      <div class="hours">${hours}</div>${cols_html}
+    </div></div>`;
+}
+
+function monthHTML(){
+  const days = visibleDays();
+  const c = state.cursor;
+  const todayS = ymd(new Date());
+  let h = WEEKDAYS.map(w => `<div class="mh">${w}</div>`).join('');
+  for(const d of days){
+    const evs = state.events.filter(e => sameDay(e.start, d))
+      .sort((a,b) => (b.allDay - a.allDay) || (a.start - b.start));
+    h += `<div class="mc ${d.getMonth() !== c.getMonth() ? 'out' : ''}">
+      <div class="num ${ymd(d) === todayS ? 'today' : ''}">${d.getDate()}</div>` +
+      evs.slice(0, 3).map(e => `<span class="mchip ${e.cls}" onclick="showDetail(${state.events.indexOf(e)})">${e.allDay ? '' : fmtTime(e.start) + ' '}${esc(e.title)}</span>`).join('') +
+      (evs.length > 3 ? `<div class="muted">+${evs.length - 3} lainnya</div>` : '') + `</div>`;
+  }
+  return `<div class="month">${h}</div>`;
+}
+
+/* ---------- detail ---------- */
+function showDetail(idx){
+  const e = state.events[idx];
+  if(!e) return;
+  const when = e.allDay
+    ? fmtLong(e.start) + ' (sepanjang hari)'
+    : `${fmtLong(e.start)}, ${fmtTime(e.start)} – ${fmtTime(e.end)}`;
+  $('detailBody').innerHTML = `<h2>${esc(e.title)}</h2><div>${esc(when)}</div>` +
+    (e.notes ? `<p class="muted">${esc(e.notes)}</p>` : '');
+  let actions = '';
+  if(e.localId){
+    actions += `<button class="btn sec" onclick="document.getElementById('detail').close();openForm('${e.localId}')">Ubah</button>`;
+    actions += `<button class="btn sec" onclick="run(() => removeLocal('${e.localId}'))">Hapus</button>`;
+  }
+  if(e.link) actions += `<a class="btn sec" href="${esc(e.link)}" target="_blank">Buka di Google</a>`;
+  actions += `<button class="btn" onclick="document.getElementById('detail').close()">Tutup</button>`;
+  $('detailActions').innerHTML = actions;
+  $('detail').showModal();
+}
+
+/* ---------- auth & API ---------- */
+function initTokenClient(){
+  const cid = localStorage.getItem('jm_client_id');
+  if(!cid || !(window.google && google.accounts)) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: cid,
+    scope: SCOPE,
+    callback: (resp) => {
+      if(resp.error){ setStatus('Login gagal: ' + resp.error); return; }
+      run(() => setLoggedIn(resp.access_token));
+    }
+  });
+}
+
+async function setLoggedIn(token){
+  accessToken = token;
+  state.signedIn = true;
+  updateAuthUi();
+  await loadCalendars();
+  setStatus('Login berhasil.');
+  await loadEvents();
+}
+
+function saveClientId(){
+  const cid = $('clientId').value.trim();
+  if(!cid) return setStatus('Client ID kosong.');
+  localStorage.setItem('jm_client_id', cid);
+  initTokenClient();
+  setStatus(tokenClient ? 'Client ID disimpan. Klik Login Google.' : 'Client ID disimpan. Muat ulang halaman jika tombol login belum aktif.');
+}
+
+function signIn(){
+  if(!tokenClient) initTokenClient();
+  if(!tokenClient) return setStatus('Isi Client ID di Pengaturan Google lalu simpan. Pastikan halaman dibuka lewat http://localhost.');
+  tokenClient.requestAccessToken({prompt: accessToken ? '' : 'consent'});
+}
+
+function signOut(){
+  if(accessToken && window.google) google.accounts.oauth2.revoke(accessToken, () => {});
+  accessToken = null;
+  state.signedIn = false;
+  state.calendars = [];
+  updateAuthUi();
+  loadEvents();
+  setStatus('Sudah logout.');
+}
+
+function updateAuthUi(){
+  $('btnSignin').style.display = state.signedIn ? 'none' : '';
+  $('btnSignout').style.display = state.signedIn ? '' : 'none';
+}
+
+async function api(method, path, body){
+  if(!accessToken) throw new Error('Belum login Google.');
+  const res = await fetch('https://www.googleapis.com/calendar/v3' + path, {
+    method,
+    headers: {'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json'},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if(res.status === 401){
+    accessToken = null; state.signedIn = false; updateAuthUi();
+    throw new Error('Sesi login habis, klik Login Google lagi.');
+  }
+  if(res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok){
+    const err = new Error(data.error?.message || ('HTTP ' + res.status));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+async function loadCalendars(){
+  const data = await api('GET', '/users/me/calendarList?minAccessRole=reader');
+  state.calendars = data.items || [];
+  const saved = JSON.parse(localStorage.getItem('jm_checked') || 'null');
+  state.checked = new Set(saved || state.calendars.filter(c => c.primary || /holiday/.test(c.id)).map(c => c.id));
+  const writable = state.calendars.filter(c => c.accessRole === 'owner' || c.accessRole === 'writer');
+  const pr = writable.find(c => c.primary);
+  const savedCal = localStorage.getItem('jm_cal');
+  $('target').innerHTML = writable.map(c => `<option value="${esc(c.id)}">${esc(c.summary)}</option>`).join('');
+  $('target').value = savedCal && writable.some(c => c.id === savedCal) ? savedCal : (pr ? pr.id : (writable[0] ? writable[0].id : ''));
+  $('target').onchange = () => { localStorage.setItem('jm_cal', $('target').value); loadEvents(); };
+}
+
+function toggleCal(i, on){
+  const id = state.calendars[i].id;
+  if(on) state.checked.add(id); else state.checked.delete(id);
+  localStorage.setItem('jm_checked', JSON.stringify([...state.checked]));
+  loadEvents();
+}
+
+/* ---------- konversi & sinkron ---------- */
+function firstOccurrence(it){
+  let d = parseYMD(it.wStart);
+  for(let i = 0; i < 7; i++){
+    if(it.days.includes(DAYCODE[d.getDay()])) return ymd(d);
+    d = addDays(d, 1);
+  }
+  return it.wStart;
+}
+
+function buildEvent(it){
+  const ev = {
+    summary: it.title,
+    description: it.notes || '',
+    reminders: {useDefault: false, overrides: [{method: 'email', minutes: 60}, {method: 'popup', minutes: 30}]}
+  };
+  if(it.kind === 'once'){
+    ev.start = {dateTime: `${it.date}T${it.start}:00`, timeZone: TZ};
+    ev.end   = {dateTime: `${it.date}T${it.end}:00`, timeZone: TZ};
+  } else {
+    const first = firstOccurrence(it);
+    ev.start = {dateTime: `${first}T${it.start}:00`, timeZone: TZ};
+    ev.end   = {dateTime: `${first}T${it.end}:00`, timeZone: TZ};
+    ev.recurrence = [`RRULE:FREQ=WEEKLY;BYDAY=${it.days.join(',')};UNTIL=${it.wUntil.replace(/-/g,'')}T235959Z`];
+  }
+  return ev;
+}
+
+async function syncItem(it){
+  const cal = calId();
+  const body = buildEvent(it);
+  if(it.gcalId && it.gcalCal === cal){
+    try{
+      await api('PUT', `/calendars/${enc(cal)}/events/${it.gcalId}`, body);
+      return;
+    }catch(e){
+      if(e.status !== 404 && e.status !== 410) throw e;
+    }
+  }
+  const ev = await api('POST', `/calendars/${enc(cal)}/events`, body);
+  it.gcalId = ev.id;
+  it.gcalCal = cal;
+}
+
+async function syncAll(){
+  if(!state.signedIn) return setStatus('Login Google dulu.');
+  let ok = 0; const fail = [];
+  for(const it of items){
+    try{ await syncItem(it); ok++; }
+    catch(e){ fail.push(`${it.title}: ${e.message}`); }
+  }
+  save();
+  await loadEvents();
+  setStatus(`Sinkron selesai: ${ok} berhasil.` + (fail.length ? '\nGagal:\n' + fail.join('\n') : ''));
+}
+
+/* ---------- form tambah / ubah ---------- */
+function toggleFormKind(){
+  const weekly = $('fKind').value === 'weekly';
+  $('fOnce').style.display = weekly ? 'none' : '';
+  $('fWeekly').style.display = weekly ? '' : 'none';
+}
+
+function openForm(id){
+  editingId = id || null;
+  const it = id ? items.find(x => x.id === id) : null;
+  $('formTitle').textContent = it ? 'Ubah jadwal' : 'Tambah jadwal';
+  $('fTitle').value = it ? it.title : '';
+  $('fNotes').value = it ? (it.notes || '') : '';
+  $('fKind').value = it ? it.kind : 'once';
+  $('fDate').value = it && it.kind === 'once' ? it.date : '';
+  $('fStart').value = it && it.kind === 'once' ? it.start : '';
+  $('fEnd').value = it && it.kind === 'once' ? it.end : '';
+  $('fWStart').value = it && it.kind === 'weekly' ? it.wStart : '';
+  $('fWUntil').value = it && it.kind === 'weekly' ? it.wUntil : '';
+  $('fWStartTime').value = it && it.kind === 'weekly' ? it.start : '';
+  $('fWEndTime').value = it && it.kind === 'weekly' ? it.end : '';
+  document.querySelectorAll('input[name=fday]').forEach(c => c.checked = !!(it && it.kind === 'weekly' && it.days.includes(c.value)));
+  toggleFormKind();
+  $('form').showModal();
+}
+
+async function saveForm(){
+  const title = $('fTitle').value.trim();
+  if(!title) return setStatus('Isi nama agenda dulu.');
+  const kind = $('fKind').value;
+  const old = editingId ? items.find(x => x.id === editingId) : null;
+  const it = {id: editingId || newId(), title, notes: $('fNotes').value.trim(), kind};
+  if(kind === 'once'){
+    it.date = $('fDate').value; it.start = $('fStart').value; it.end = $('fEnd').value;
+    if(!it.date || !it.start || !it.end) return setStatus('Lengkapi tanggal dan jam.');
+  } else {
+    it.wStart = $('fWStart').value; it.wUntil = $('fWUntil').value;
+    it.start = $('fWStartTime').value; it.end = $('fWEndTime').value;
+    it.days = [...document.querySelectorAll('input[name=fday]:checked')].map(c => c.value);
+    if(!it.wStart || !it.wUntil || !it.start || !it.end || !it.days.length) return setStatus('Lengkapi tanggal, hari, dan jam.');
+    if(it.wUntil < it.wStart) return setStatus('"Berlaku sampai" harus setelah tanggal pertama.');
+  }
+  if(it.end <= it.start) return setStatus('Jam selesai harus setelah jam mulai.');
+  if(old){
+    it.gcalId = old.gcalId; it.gcalCal = old.gcalCal;
+    items = items.map(x => x.id === it.id ? it : x);
+  } else {
+    items.push(it);
+  }
+  save();
+  $('form').close();
+  if(state.signedIn){
+    try{ await syncItem(it); save(); }
+    catch(e){ setStatus('Tersimpan lokal, tapi gagal sinkron: ' + e.message); }
+  }
+  await loadEvents();
+}
+
+async function removeLocal(id){
+  const it = items.find(x => x.id === id);
+  if(!it) return;
+  if(!confirm(`Hapus "${it.title}"?`)) return;
+  if(it.gcalId && state.signedIn){
+    try{ await api('DELETE', `/calendars/${enc(it.gcalCal)}/events/${it.gcalId}`); }
+    catch(e){ if(e.status !== 404 && e.status !== 410) return setStatus('Gagal hapus di Google: ' + e.message); }
+  }
+  items = items.filter(x => x.id !== id);
+  save();
+  $('detail').close();
+  await loadEvents();
+  setStatus('Jadwal dihapus.');
+}
+
+/* ---------- start ---------- */
+window.addEventListener('load', () => {
+  document.documentElement.dataset.theme = localStorage.getItem('jm_theme') || 'light';
+  state.view = localStorage.getItem('jm_view') || 'week';
+  $('clientId').value = localStorage.getItem('jm_client_id') || '';
+  save();
+  initTokenClient();
+  updateAuthUi();
+  renderTabs();
+  loadEvents();
+});
+</script>
+</body>
+</html>
